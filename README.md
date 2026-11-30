@@ -160,6 +160,7 @@ Environment overrides:
 - `FACTORY_REPO_AGENT=mui-migration-to-sprout` — default repo-agent (overridden by --repo-agent and ticket directive)
 - `FACTORY_DRY_RUN=1` — print the `copilot` command without running
 - `FACTORY_WATCH_INTERVAL=30` — seconds between PR polls
+- `FACTORY_KEEP_WORKTREE=1` — keep the worktree and local branch when a watched PR merges (removed by default)
 
 ## Quick start — VS Code (interactive)
 

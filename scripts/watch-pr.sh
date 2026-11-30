@@ -87,10 +87,41 @@ print_state() {
 
 trap 'echo; echo "watch stopped."; exit 0' INT TERM
 
+# Remove the factory worktree + local branch for a merged PR. Dirty worktrees are left alone.
+cleanup_merged_worktree() {
+  local branch repo_dir wt_root wt
+  branch=$(gh pr view "$PR" --repo "$REPO" --json headRefName --jq .headRefName 2>/dev/null || echo "")
+  repo_dir="$HOME/Workspace/${REPO#*/}"
+  wt_root="$HOME/Workspace/.factory-worktrees"
+  [ -n "$branch" ] && [ -d "$repo_dir/.git" ] || return 0
+  wt=$(git -C "$repo_dir" worktree list --porcelain | awk -v ref="refs/heads/$branch" '
+    /^worktree / { path = substr($0, 10) }
+    $0 == "branch " ref { print path }' || true)
+  case "$wt" in
+    "$wt_root"/*)
+      if git -C "$repo_dir" worktree remove "$wt"; then
+        echo "removed worktree $wt"
+        git -C "$repo_dir" branch -D "$branch" >/dev/null && echo "deleted local branch $branch"
+      else
+        echo "kept worktree $wt (uncommitted changes?)"
+      fi
+      ;;
+    *)
+      # No factory worktree; still drop the local branch unless it is checked out somewhere.
+      if [ -z "$wt" ] && git -C "$repo_dir" show-ref --verify --quiet "refs/heads/$branch"; then
+        git -C "$repo_dir" branch -D "$branch" >/dev/null && echo "deleted local branch $branch"
+      fi
+      ;;
+  esac
+}
+
 while true; do
   PR_STATE=$(gh pr view "$PR" --repo "$REPO" --json state --jq .state 2>/dev/null || echo "")
   if [ "$PR_STATE" = "MERGED" ] || [ "$PR_STATE" = "CLOSED" ]; then
     echo "PR $REPO#$PR is $PR_STATE — watch stopped."
+    if [ "$PR_STATE" = "MERGED" ] && [ "${FACTORY_KEEP_WORKTREE:-0}" != "1" ]; then
+      cleanup_merged_worktree
+    fi
     exit 0
   fi
   FP=$(fingerprint || echo "")
