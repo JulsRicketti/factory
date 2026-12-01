@@ -42,7 +42,7 @@
 #   FACTORY_AGENT      — default agent (overridden by --agent)
 #   FACTORY_REPO       — default target repo (overridden by --repo and by ticket directive)
 #   FACTORY_REPO_AGENT — default repo-agent (overridden by --repo-agent and by ticket directive)
-#   FACTORY_MODEL      — override model (passed to the agent's --model flag)
+#   FACTORY_MODEL      — override model (passed to the agent's --model flag; copilot defaults to claude-opus-5.5)
 #   FACTORY_DRY_RUN    — 1 to print the agent command without running it
 set -euo pipefail
 
@@ -81,8 +81,7 @@ done
 resolve_agent_cmd() {
   case "$1" in
     copilot)
-      CMD=(copilot --add-dir "$HOME/Workspace" --allow-all-tools --no-color)
-      [[ -n "${FACTORY_MODEL:-}" ]] && CMD+=(--model "$FACTORY_MODEL")
+      CMD=(copilot --add-dir "$HOME/Workspace" --allow-all-tools --no-color --model "${FACTORY_MODEL:-claude-opus-5.5}")
       ;;
     claude)
       CMD=(claude --add-dir "$HOME/Workspace" --dangerously-skip-permissions)
@@ -185,7 +184,7 @@ if [[ "$WATCH" == "1" && -n "$PR_URL" && -n "$REPO" && -n "$PR_NUM" ]]; then
   ON_CHANGE_ARGS=()
   if [[ "$AUTO_FIX" == "1" ]]; then
     FIX_PROMPT="Follow AGENTS.md stage 9. Respond to all review feedback on $REPO#$PR_NUM, push fixes, reply per thread, then run learn-from-pr. Do not ask questions. End with FACTORY_RESULT."
-    ON_CHANGE_ARGS=(--on-change "cd '$FACTORY_ROOT' && copilot --add-dir '$HOME/Workspace' --allow-all-tools --no-color -p \"$FIX_PROMPT\"")
+    ON_CHANGE_ARGS=(--on-change "cd '$FACTORY_ROOT' && copilot --add-dir '$HOME/Workspace' --allow-all-tools --no-color --model '${FACTORY_MODEL:-claude-opus-5.5}' -p \"$FIX_PROMPT\"")
   fi
   exec "$FACTORY_ROOT/scripts/watch-pr.sh" "$REPO" "$PR_NUM" "${ON_CHANGE_ARGS[@]}"
 fi

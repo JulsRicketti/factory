@@ -118,7 +118,7 @@ if [[ "$AUTO_FIX" == "1" ]]; then
   EXTRA=()
   [[ "$FIX_ON_START" == "1" ]] && EXTRA+=(--fix-on-start)
   exec "$FACTORY_ROOT/scripts/watch-pr.sh" "$REPO" "$PR" --on-change \
-    "cd '$FACTORY_ROOT' && copilot --add-dir '$HOME/Workspace' --allow-all-tools --no-color -p \"$FIX_PROMPT\"" \
+    "cd '$FACTORY_ROOT' && copilot --add-dir '$HOME/Workspace' --allow-all-tools --no-color --model '${FACTORY_MODEL:-claude-opus-5.5}' -p \"$FIX_PROMPT\"" \
     ${EXTRA[@]+"${EXTRA[@]}"}
 else
   exec "$FACTORY_ROOT/scripts/watch-pr.sh" "$REPO" "$PR"

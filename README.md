@@ -155,7 +155,7 @@ When multiple agents are active, each MUI/DataTable/etc. occurrence is routed to
 
 Environment overrides:
 
-- `FACTORY_MODEL=claude-opus-4.7` — pin a specific model
+- `FACTORY_MODEL=gpt-5.6-sol` — override the model (default for the copilot agent: `claude-opus-5.5`)
 - `FACTORY_REPO=hub` — default target repo (overridden by --repo and ticket directive)
 - `FACTORY_REPO_AGENT=mui-migration-to-sprout` — default repo-agent (overridden by --repo-agent and ticket directive)
 - `FACTORY_DRY_RUN=1` — print the `copilot` command without running
